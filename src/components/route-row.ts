@@ -75,24 +75,6 @@ export class RouteRow extends LitElement {
         transition: background-color 0.15s;
       }
 
-      /* Fêtes de fin d'année : un peu de neige posée sur le haut de la carte. */
-      .row::before {
-        content: '';
-        display: var(--festive-display, none);
-        position: absolute;
-        top: -7px;
-        left: 12px;
-        right: 12px;
-        height: 11px;
-        background:
-          linear-gradient(var(--festive-snow), var(--festive-snow)) 0 100% / 100% 4px no-repeat,
-          radial-gradient(ellipse 9px 6px at 50% 100%, var(--festive-snow) 98%, transparent) 0 100% / 15px 9px repeat-x,
-          radial-gradient(ellipse 13px 8px at 50% 100%, var(--festive-snow) 98%, transparent) 7px 100% / 37px 11px repeat-x;
-        border-radius: 6px 6px 3px 3px;
-        filter: drop-shadow(0 1px 1.5px var(--festive-snow-shadow));
-        pointer-events: none;
-      }
-
       .row.done {
         background: var(--done-bg);
       }

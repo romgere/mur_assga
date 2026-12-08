@@ -215,7 +215,7 @@ export class LardyApp extends LitElement {
         }
       }
 
-      /* Guirlande lumineuse sous l'en-tête : clignote quelques secondes, puis reste allumée. */
+      /* Guirlande lumineuse sous l'en-tête, qui clignote en continu. */
       .garland {
         display: var(--festive-display, none);
         position: absolute;
@@ -243,7 +243,7 @@ export class LardyApp extends LitElement {
         border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
         background: var(--bulb);
         box-shadow: 0 0 6px 1px var(--bulb);
-        animation: twinkle 0.9s ease-in-out 6 alternate;
+        animation: twinkle 0.9s ease-in-out infinite alternate;
       }
 
       .garland i::before {
@@ -255,6 +255,23 @@ export class LardyApp extends LitElement {
         height: 3px;
         border-radius: 1px;
         background: #6b6f66;
+      }
+
+      /* Neige posée tout en bas de l'écran, sans bloquer les touches. */
+      .ground {
+        display: var(--festive-display, none);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 4;
+        height: 16px;
+        background:
+          linear-gradient(var(--festive-snow), var(--festive-snow)) 0 100% / 100% 6px no-repeat,
+          radial-gradient(ellipse 11px 7px at 50% 100%, var(--festive-snow) 98%, transparent) 0 100% / 17px 12px repeat-x,
+          radial-gradient(ellipse 18px 10px at 50% 100%, var(--festive-snow) 98%, transparent) 9px 100% / 43px 16px repeat-x;
+        filter: drop-shadow(0 -1px 1.5px var(--festive-snow-shadow));
+        pointer-events: none;
       }
 
       @keyframes twinkle {
@@ -341,7 +358,8 @@ export class LardyApp extends LitElement {
       footer {
         border-top: 1px solid var(--border);
         background: var(--surface);
-        padding-bottom: env(safe-area-inset-bottom);
+        /* Pendant les fêtes, place pour la neige posée en bas de l'écran. */
+        padding-bottom: max(env(safe-area-inset-bottom), var(--festive-ground, 0px));
       }
     `,
   ];
@@ -546,6 +564,7 @@ export class LardyApp extends LitElement {
             ></lardy-pager-dots>
           </footer>`
         : ''}
+      ${this.festiveSeason ? html`<div class="ground" aria-hidden="true"></div>` : ''}
       <lardy-note-sheet
         .route=${this.noteRoute}
         .store=${this.store}

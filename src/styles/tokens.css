@@ -76,6 +76,7 @@
 
 :root[data-festive] {
   --festive-display: block;
+  --festive-ground: 10px;
 }
 
 @media (prefers-color-scheme: dark) {
