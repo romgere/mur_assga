@@ -48,6 +48,7 @@ describe('lardy-app', () => {
     const el = await app(storage);
     expect(el.shadowRoot!.querySelector('header .snow')).not.toBeNull();
     expect(el.shadowRoot!.querySelector('.logo-wrap .hat')).not.toBeNull();
+    expect(el.shadowRoot!.querySelectorAll('header .garland i')).toHaveLength(18);
     const settings = $<SettingsSheet>(el, 'lardy-settings-sheet');
     expect(settings.festiveSeason).toBe(true);
     settings.dispatchEvent(new CustomEvent('festive-change', { detail: { enabled: false } }));
@@ -65,6 +66,7 @@ describe('lardy-app', () => {
     const el = await app();
     expect(el.shadowRoot!.querySelector('.snow')).toBeNull();
     expect(el.shadowRoot!.querySelector('.hat')).toBeNull();
+    expect(el.shadowRoot!.querySelector('.garland')).toBeNull();
     expect($<SettingsSheet>(el, 'lardy-settings-sheet').festiveSeason).toBe(false);
   });
 

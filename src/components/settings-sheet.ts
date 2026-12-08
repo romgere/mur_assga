@@ -298,7 +298,7 @@ export class SettingsSheet extends LitElement {
   private renderFestive() {
     return html`<section>
       <h3 id="festive-label">Décor de Noël</h3>
-      <p>Neige dans l’en-tête, boules de Noël et flocons quand vous cochez une voie, jusqu’au 6 janvier.</p>
+      <p>Neige, guirlande, bonnet sur le logo et flocons quand vous cochez une voie, jusqu’au 6 janvier.</p>
       <div class="segmented" role="radiogroup" aria-labelledby="festive-label">
         ${FESTIVE_OPTIONS.map(
           (o) =>

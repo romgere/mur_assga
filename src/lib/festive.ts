@@ -1,8 +1,8 @@
 import { storage as defaultStorage, type KeyValueStorage } from './storage';
 
 /**
- * Décor des fêtes de fin d'année : neige dans l'en-tête, pastilles de
- * couleur en boules de Noël, bonnet sur le logo et flocons quand on coche une
+ * Décor des fêtes de fin d'année : neige dans l'en-tête, guirlande lumineuse,
+ * neige posée sur les cartes des voies, bonnet sur le logo et flocons quand on coche une
  * voie. Actif tout seul du 1er décembre au 6 janvier, sauf si l'utilisateur
  * l'a coupé dans les réglages. Le CSS lit l'attribut data-festive (tokens.css).
  */

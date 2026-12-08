@@ -38,17 +38,26 @@ import './update-banner';
 
 /** Flocons de l'en-tête : position, taille, durée, décalage et dérive fixes (rendu stable). */
 const FLAKES = [
-  [4, 11, 6.5, 0, -8],
-  [13, 8, 7.5, 1.8, 10],
-  [22, 13, 6, 3.2, -6],
-  [31, 9, 8, 0.6, 12],
-  [42, 12, 7, 2.4, -10],
-  [51, 8, 6.5, 4.1, 8],
-  [60, 14, 7.8, 1.1, -12],
-  [69, 9, 6.2, 3.6, 6],
-  [78, 12, 7.2, 0.3, -6],
-  [87, 8, 6.8, 2.8, 10],
-  [95, 11, 7.6, 1.5, -8],
+  [2, 17, 7.4, 1.8, -14],
+  [7, 13, 7.1, 0.4, 10],
+  [12, 13, 7.3, 1.0, -14],
+  [17, 19, 6.0, 1.1, 10],
+  [22, 19, 5.1, 2.5, -10],
+  [27, 21, 7.4, 2.6, 6],
+  [32, 13, 7.4, 0.2, -10],
+  [37, 17, 6.0, 2.4, 10],
+  [42, 17, 6.4, 3.1, -14],
+  [47, 21, 6.4, 0.8, -14],
+  [53, 21, 6.8, 2.5, 10],
+  [58, 15, 6.2, 2.4, -6],
+  [63, 19, 6.5, 2.0, -6],
+  [68, 15, 7.0, 3.1, -10],
+  [73, 13, 6.4, 2.4, -6],
+  [78, 19, 5.7, 4.4, -14],
+  [83, 21, 6.0, 3.4, -10],
+  [88, 19, 6.1, 4.3, -14],
+  [93, 21, 6.4, 3.9, -6],
+  [98, 17, 6.7, 2.7, 10],
 ];
 
 const snow = html`<div class="snow" aria-hidden="true">
@@ -64,6 +73,32 @@ const snow = html`<div class="snow" aria-hidden="true">
         })}
         >❄</span
       >`,
+  )}
+</div>`;
+
+/** Guirlande : 18 ampoules de quatre couleurs le long d'un fil qui ondule. */
+const BULBS = ['#ff3b30', '#ffcc00', '#34c759', '#3d8bff'];
+const GARLAND_BULBS = 18;
+const garland = html`<div class="garland" aria-hidden="true">
+  <svg viewBox="0 0 180 10" preserveAspectRatio="none">
+    <path
+      d="M0 2 ${Array.from({ length: GARLAND_BULBS }, (_, i) => `Q ${i * 10 + 5} 9 ${(i + 1) * 10} 2`).join(' ')}"
+      fill="none"
+      stroke="#6b6f66"
+      stroke-width="0.8"
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+  ${Array.from(
+    { length: GARLAND_BULBS },
+    (_, i) =>
+      html`<i
+        style=${styleMap({
+          left: `${((i + 0.5) / GARLAND_BULBS) * 100}%`,
+          '--bulb': BULBS[i % BULBS.length],
+          animationDelay: `${(i % 3) * 0.3}s`,
+        })}
+      ></i>`,
   )}
 </div>`;
 
@@ -101,7 +136,7 @@ export class LardyApp extends LitElement {
         padding: max(10px, env(safe-area-inset-top)) var(--gutter-right) 8px var(--gutter-left);
       }
 
-      header > :not(.snow) {
+      header > :not(.snow, .garland) {
         position: relative;
       }
 
@@ -128,17 +163,17 @@ export class LardyApp extends LitElement {
       .hat {
         display: var(--festive-display, none);
         position: absolute;
-        top: -9px;
-        left: 9px;
-        width: 22px;
-        height: 18px;
-        transform: rotate(-12deg);
+        top: -8px;
+        left: 1px;
+        width: 24px;
+        height: 20px;
+        transform: rotate(-14deg);
         pointer-events: none;
       }
 
       /*
        * Neige légère, dans l'en-tête seulement : quelques flocons qui tombent
-       * deux fois puis s'arrêtent (rien ne tourne ensuite, pour la batterie).
+       * trois fois (une vingtaine de secondes) puis s'arrêtent (rien ne tourne ensuite, pour la batterie).
        * Rien si le système demande de réduire les animations.
        */
       .snow {
@@ -152,10 +187,11 @@ export class LardyApp extends LitElement {
       .snow span {
         position: absolute;
         top: -12px;
-        color: #a9d6ff;
+        color: var(--festive-flake);
+        text-shadow: 0 0 2px rgb(0 0 0 / 0.25);
         opacity: 0;
         line-height: 1;
-        animation: snowfall linear 2 both;
+        animation: snowfall linear 3 both;
       }
 
       @keyframes snowfall {
@@ -164,10 +200,10 @@ export class LardyApp extends LitElement {
           opacity: 0;
         }
         10% {
-          opacity: 0.85;
+          opacity: 1;
         }
         85% {
-          opacity: 0.7;
+          opacity: 0.9;
         }
         100% {
           transform: translate(var(--drift), 130px) rotate(160deg);
@@ -175,9 +211,62 @@ export class LardyApp extends LitElement {
         }
       }
 
+      /* Guirlande lumineuse sous l'en-tête : clignote quelques secondes, puis reste allumée. */
+      .garland {
+        display: var(--festive-display, none);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -9px;
+        z-index: 2;
+        height: 18px;
+        pointer-events: none;
+      }
+
+      .garland svg {
+        position: absolute;
+        inset: 0 0 auto;
+        width: 100%;
+        height: 10px;
+      }
+
+      .garland i {
+        position: absolute;
+        top: 4px;
+        width: 7px;
+        height: 11px;
+        margin-left: -3.5px;
+        border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+        background: var(--bulb);
+        box-shadow: 0 0 6px 1px var(--bulb);
+        animation: twinkle 0.9s ease-in-out 6 alternate;
+      }
+
+      .garland i::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: 1.5px;
+        width: 4px;
+        height: 3px;
+        border-radius: 1px;
+        background: #6b6f66;
+      }
+
+      @keyframes twinkle {
+        to {
+          opacity: 0.35;
+          box-shadow: none;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .snow {
           display: none;
+        }
+
+        .garland i {
+          animation: none;
         }
       }
 
@@ -428,7 +517,7 @@ export class LardyApp extends LitElement {
     const topo = this.store.topo;
     const paged = this.ui.mode === 'wall' || this.ui.mode === 'grade';
     return html`<header>
-        ${this.festiveSeason ? snow : ''}
+        ${this.festiveSeason ? snow : ''} ${this.festiveSeason ? garland : ''}
         <div class="title">
           <span class="logo-wrap">
             <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />
