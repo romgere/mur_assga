@@ -398,7 +398,8 @@ export class LardyApp extends LitElement {
         display: var(--festive-display, none);
         position: absolute;
         right: 6px;
-        bottom: 8px;
+        /* Pied du sapin et cadeaux plantés dans la neige, qui passe devant. */
+        bottom: -2px;
         z-index: 0;
         width: 120px;
         height: 110px;
