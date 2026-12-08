@@ -280,7 +280,8 @@ export class LardyApp extends LitElement {
         background: #6b6f66;
       }
 
-      /* Neige posée tout en bas de l'écran, sans bloquer les touches. */
+      /* Neige posée tout en bas de l'écran et sur la barre du bas, sans bloquer les touches. */
+      footer::before,
       .ground {
         display: var(--festive-display, none);
         position: fixed;
@@ -295,6 +296,14 @@ export class LardyApp extends LitElement {
           radial-gradient(ellipse 18px 10px at 50% 100%, var(--festive-snow) 98%, transparent) 9px 100% / 43px 16px repeat-x;
         filter: drop-shadow(0 -1px 1.5px var(--festive-snow-shadow));
         pointer-events: none;
+      }
+
+      footer::before {
+        content: '';
+        position: absolute;
+        top: -11px;
+        bottom: auto;
+        z-index: 2;
       }
 
       @keyframes twinkle {
@@ -389,19 +398,17 @@ export class LardyApp extends LitElement {
         display: var(--festive-display, none);
         position: absolute;
         right: 6px;
-        bottom: 0;
+        bottom: 8px;
         z-index: 0;
         width: 120px;
         height: 110px;
         pointer-events: none;
       }
 
-      /* Sans barre du bas, le sapin se pose sur la neige du bord de l'écran. */
-      main.edge .scene {
-        bottom: 8px;
-      }
+
 
       footer {
+        position: relative;
         border-top: 1px solid var(--border);
         background: var(--surface);
         /* Pendant les fêtes, place pour la neige posée en bas de l'écran. */
@@ -598,7 +605,7 @@ export class LardyApp extends LitElement {
         <lardy-mode-tabs .mode=${this.ui.mode} @mode-change=${this.onModeChange}></lardy-mode-tabs>
         <lardy-update-banner .pwa=${this.pwa} @show-release-notes=${this.onShowReleaseNotes}></lardy-update-banner>
       </header>
-      <main class=${paged ? '' : 'edge'} @open-note=${this.onOpenNote}>${this.festiveSeason ? scene : ''}${this.renderView()}</main>
+      <main @open-note=${this.onOpenNote}>${this.festiveSeason ? scene : ''}${this.renderView()}</main>
       ${paged
         ? html`<footer>
             <lardy-pager-dots
