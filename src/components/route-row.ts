@@ -19,7 +19,6 @@ import { gradeVotes, type GradeVotes } from '../lib/grade-votes';
 import type { Trend } from '../lib/grades';
 import { ChangeController, StoreController } from '../lib/store-controller';
 import { colorToken, gradeLevel, isNewRoute, routeName, type Route } from '../lib/topo';
-import { celebrate } from '../lib/festive';
 import { BottomSheet } from './bottom-sheet';
 import { helpButton } from './help-sheet';
 import { noteIcon, starIcon, trendIcon } from './icons';
@@ -370,15 +369,12 @@ export class RouteRow extends LitElement {
     this.store.toggle(this.route.id, flag);
   }
 
-  private clickMode(mode: ClimbMode, e: Event) {
+  private clickMode(mode: ClimbMode) {
     if (this.skipClick) {
       this.skipClick = false;
       return;
     }
-    const wasDone = isDone(this.store.get(this.route.id));
     this.toggle(mode);
-    // Fêtes de fin d'année : une gerbe de flocons quand la voie devient faite.
-    if (!wasDone && isDone(this.store.get(this.route.id))) celebrate(e.currentTarget as Element);
   }
 
   private startPress(mode: ClimbMode, e: PointerEvent) {
@@ -524,7 +520,7 @@ export class RouteRow extends LitElement {
           class="toggle lead ${leadFlaw ? 'detailed' : ''}"
           aria-pressed=${p.t ? 'true' : 'false'}
           aria-label="Faite en tête, ${label}"
-          @click=${(e: Event) => this.clickMode('t', e)}
+          @click=${() => this.clickMode('t')}
           @pointerdown=${(e: PointerEvent) => this.startPress('t', e)}
           @pointerup=${this.cancelPress}
           @pointerleave=${this.cancelPress}
@@ -537,7 +533,7 @@ export class RouteRow extends LitElement {
           class="toggle toprope ${topropeFlaw ? 'detailed' : ''}"
           aria-pressed=${p.m ? 'true' : 'false'}
           aria-label="Faite en moulinette, ${label}"
-          @click=${(e: Event) => this.clickMode('m', e)}
+          @click=${() => this.clickMode('m')}
           @pointerdown=${(e: PointerEvent) => this.startPress('m', e)}
           @pointerup=${this.cancelPress}
           @pointerleave=${this.cancelPress}

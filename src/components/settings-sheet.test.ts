@@ -54,18 +54,9 @@ describe('lardy-settings-sheet', () => {
     expect($(el, '[data-font-size="medium"]').getAttribute('aria-checked')).toBe('false');
   });
 
-  it('n’affiche le décor de Noël qu’en saison, et émet festive-change', async () => {
+  it('contient la section du décor de Noël (src/festive)', async () => {
     const el = await settings();
-    expect(el.shadowRoot!.querySelector('[data-festive]')).toBeNull();
-    el.festiveSeason = true;
-    await el.updateComplete;
-    expect($(el, '[data-festive="on"]').getAttribute('aria-checked')).toBe('true');
-    const spy = vi.fn();
-    el.addEventListener('festive-change', (e) => spy((e as CustomEvent).detail.enabled));
-    $(el, '[data-festive="off"]').click();
-    await el.updateComplete;
-    expect(spy).toHaveBeenCalledWith(false);
-    expect($(el, '[data-festive="off"]').getAttribute('aria-checked')).toBe('true');
+    expect(el.shadowRoot!.querySelector('lardy-festive-settings')).not.toBeNull();
   });
 
   it('affiche la sauvegarde JSON et la copie', async () => {

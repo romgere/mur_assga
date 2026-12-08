@@ -4,17 +4,18 @@ import { pwaState } from './lib/pwa';
 import { gradeVotes } from './lib/grade-votes';
 import { fetchUpdateNotes } from './lib/release-notes';
 import { progressSync } from './lib/sync';
-import { applyFestive, festiveActive } from './lib/festive';
 import { applyFontSize, loadFontSize } from './lib/font-size';
 import { applyTheme, loadTheme } from './lib/theme';
 import './components/lardy-app';
+import { startFestive } from './festive';
+import { progressStore } from './lib/progress-store';
 
 applyTheme(loadTheme());
 applyFontSize(loadFontSize());
-applyFestive(festiveActive());
 pwaState.listen();
 progressSync.start();
 gradeVotes.start();
+startFestive(progressStore);
 
 // Vérifie les mises à jour au retour sur l'application et toutes les heures :
 // une application installée peut rester ouverte longtemps.

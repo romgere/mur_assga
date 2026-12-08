@@ -66,17 +66,6 @@
 
   --logo-light-display: block;
   --logo-dark-display: none;
-
-  /* Décor des fêtes (data-festive, voir src/lib/festive.ts) : masqué hors saison. */
-  --festive-display: none;
-  --festive-snow: #ffffff;
-  --festive-snow-shadow: rgb(40 80 120 / 0.45);
-  --festive-flake: #6fb0e8;
-}
-
-:root[data-festive] {
-  --festive-display: block;
-  --festive-ground: 10px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -119,9 +108,6 @@
 
     --logo-light-display: none;
     --logo-dark-display: block;
-    --festive-snow: #eef3f8;
-    --festive-snow-shadow: rgb(0 0 0 / 0.6);
-    --festive-flake: #ffffff;
   }
 }
 
@@ -164,9 +150,6 @@
 
   --logo-light-display: none;
   --logo-dark-display: block;
-  --festive-snow: #eef3f8;
-  --festive-snow-shadow: rgb(0 0 0 / 0.6);
-  --festive-flake: #ffffff;
 }
 
 *,
