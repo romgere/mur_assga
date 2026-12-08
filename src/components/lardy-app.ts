@@ -38,26 +38,28 @@ import './update-banner';
 
 /** Flocons de l'en-tête : position, taille, durée, décalage et dérive fixes (rendu stable). */
 const FLAKES = [
-  [2, 17, 7.4, 1.8, -14],
-  [7, 13, 7.1, 0.4, 10],
-  [12, 13, 7.3, 1.0, -14],
-  [17, 19, 6.0, 1.1, 10],
-  [22, 19, 5.1, 2.5, -10],
-  [27, 21, 7.4, 2.6, 6],
-  [32, 13, 7.4, 0.2, -10],
-  [37, 17, 6.0, 2.4, 10],
-  [42, 17, 6.4, 3.1, -14],
-  [47, 21, 6.4, 0.8, -14],
-  [53, 21, 6.8, 2.5, 10],
-  [58, 15, 6.2, 2.4, -6],
-  [63, 19, 6.5, 2.0, -6],
-  [68, 15, 7.0, 3.1, -10],
-  [73, 13, 6.4, 2.4, -6],
-  [78, 19, 5.7, 4.4, -14],
-  [83, 21, 6.0, 3.4, -10],
-  [88, 19, 6.1, 4.3, -14],
-  [93, 21, 6.4, 3.9, -6],
-  [98, 17, 6.7, 2.7, 10],
+  [2, 19, 11.5, 5.1, 12],
+  [7, 19, 10.3, 3.5, -20],
+  [11, 21, 10.2, 3.7, -20],
+  [16, 13, 10.1, 0.9, 20],
+  [20, 13, 10.6, 2.4, 12],
+  [25, 21, 10.8, 3.7, 20],
+  [29, 13, 8.7, 1.1, -20],
+  [34, 21, 8.6, 2.8, 12],
+  [39, 21, 11.4, 3.1, 30],
+  [43, 17, 10.2, 4.0, 12],
+  [48, 17, 9.9, 3.3, -30],
+  [52, 17, 9.6, 1.4, -12],
+  [57, 13, 8.7, 4.6, 12],
+  [61, 13, 11.5, 2.3, -30],
+  [66, 13, 9.2, 5.6, -30],
+  [71, 19, 9.8, 4.3, 12],
+  [75, 13, 10.5, 1.2, 30],
+  [80, 17, 9.7, 1.9, -30],
+  [84, 19, 11.2, 0.7, -20],
+  [89, 13, 8.5, 2.8, 12],
+  [93, 15, 10.9, 1.1, 20],
+  [98, 15, 11.9, 4.6, 12],
 ];
 
 const snow = html`<div class="snow" aria-hidden="true">
@@ -172,14 +174,16 @@ export class LardyApp extends LitElement {
       }
 
       /*
-       * Neige légère, dans l'en-tête seulement : quelques flocons qui tombent
-       * trois fois (une vingtaine de secondes) puis s'arrêtent (rien ne tourne ensuite, pour la batterie).
-       * Rien si le système demande de réduire les animations.
+       * Neige sur tout l'écran, par-dessus les voies sans bloquer les touches,
+       * en continu. Une vingtaine de flocons animés en transform seulement
+       * (composité, sans repeindre la page). Se coupe dans les réglages ; rien
+       * si le système demande de réduire les animations.
        */
       .snow {
         display: var(--festive-display, none);
-        position: absolute;
+        position: fixed;
         inset: 0;
+        z-index: 5;
         overflow: hidden;
         pointer-events: none;
       }
@@ -191,7 +195,7 @@ export class LardyApp extends LitElement {
         text-shadow: 0 0 2px rgb(0 0 0 / 0.25);
         opacity: 0;
         line-height: 1;
-        animation: snowfall linear 3 both;
+        animation: snowfall linear infinite both;
       }
 
       @keyframes snowfall {
@@ -202,11 +206,11 @@ export class LardyApp extends LitElement {
         10% {
           opacity: 1;
         }
-        85% {
+        90% {
           opacity: 0.9;
         }
         100% {
-          transform: translate(var(--drift), 130px) rotate(160deg);
+          transform: translate(var(--drift), calc(100vh + 24px)) rotate(240deg);
           opacity: 0;
         }
       }
@@ -516,8 +520,8 @@ export class LardyApp extends LitElement {
   render() {
     const topo = this.store.topo;
     const paged = this.ui.mode === 'wall' || this.ui.mode === 'grade';
-    return html`<header>
-        ${this.festiveSeason ? snow : ''} ${this.festiveSeason ? garland : ''}
+    return html`${this.festiveSeason ? snow : ''}<header>
+        ${this.festiveSeason ? garland : ''}
         <div class="title">
           <span class="logo-wrap">
             <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />

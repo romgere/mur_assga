@@ -45,8 +45,8 @@ worker, sécurité) dans [`public/_headers`](public/_headers).
   (voir [Cotations ressenties](#cotations-ressenties)).
 - Favoris, notes par voie (méthode…), thème Auto / Clair / Sombre,
   taille du texte Petite / Moyenne / Grande.
-- Décor de Noël, du 1er décembre au 6 janvier : quelques flocons qui tombent
-  dans l'en-tête puis s'arrêtent, une guirlande lumineuse qui clignote
+- Décor de Noël, du 1er décembre au 6 janvier : de la neige qui tombe sur
+  tout l'écran, une guirlande lumineuse qui clignote
   quelques secondes, un bonnet sur le logo, de la neige posée sur les cartes
   des voies et une gerbe de flocons quand une voie devient
   faite. Il se coupe dans Réglages → Décor de Noël ; la neige et les flocons

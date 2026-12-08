@@ -46,7 +46,7 @@ describe('lardy-app', () => {
     vi.setSystemTime(new Date('2026-12-08T12:00:00'));
     const storage = memoryStorage();
     const el = await app(storage);
-    expect(el.shadowRoot!.querySelector('header .snow')).not.toBeNull();
+    expect(el.shadowRoot!.querySelector('.snow')).not.toBeNull();
     expect(el.shadowRoot!.querySelector('.logo-wrap .hat')).not.toBeNull();
     expect(el.shadowRoot!.querySelectorAll('header .garland i')).toHaveLength(18);
     const settings = $<SettingsSheet>(el, 'lardy-settings-sheet');
