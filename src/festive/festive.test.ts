@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage, mount, testStore } from '../test/helpers';
 import { BURST_FLAKES, celebrate, watchClimbs } from './burst';
-import { FestiveFloor, FestiveHat, FestiveSettings, FestiveSnowfall } from './components';
+import { FestiveFloor, FestiveHat, FestiveSettings } from './components';
 import { FESTIVE_KEY, Festive, isFestiveSeason } from './state';
 
 const day = (iso: string) => new Date(`${iso}T12:00:00`);
@@ -86,24 +86,21 @@ describe('gerbe de flocons', () => {
 });
 
 describe('balises du décor', () => {
-  it('neige, bonnet et sol enneigé (avec sapin) en saison, rien quand le décor est coupé', async () => {
+  it('bonnet et sol enneigé (neige qui tombe, sapin) en saison, rien quand le décor est coupé', async () => {
     const state = inSeason();
-    const snow = Object.assign(new FestiveSnowfall(), { festive: state });
     const hat = Object.assign(new FestiveHat(), { festive: state });
     const floor = Object.assign(new FestiveFloor(), { festive: state, tree: true });
-    await Promise.all([mount(snow), mount(hat), mount(floor)]);
-    expect(snow.shadowRoot!.querySelectorAll('.snow span').length).toBeGreaterThan(10);
+    await Promise.all([mount(hat), mount(floor)]);
+    expect(floor.shadowRoot!.querySelectorAll('.snow span').length).toBeGreaterThan(10);
     expect(hat.shadowRoot!.querySelector('svg')).not.toBeNull();
     expect(floor.shadowRoot!.querySelector('.tree')).not.toBeNull();
     expect(floor.shadowRoot!.querySelector('.bank')).not.toBeNull();
-    expect(floor.hasAttribute('active')).toBe(true);
 
     state.setEnabled(false);
-    await Promise.all([snow.updateComplete, hat.updateComplete, floor.updateComplete]);
-    expect(snow.shadowRoot!.querySelector('.snow')).toBeNull();
+    await Promise.all([hat.updateComplete, floor.updateComplete]);
+    expect(floor.shadowRoot!.querySelector('.snow')).toBeNull();
     expect(hat.shadowRoot!.querySelector('svg')).toBeNull();
     expect(floor.shadowRoot!.querySelector('.bank')).toBeNull();
-    expect(floor.hasAttribute('active')).toBe(false);
   });
 
   it('les réglages n’apparaissent qu’en saison et coupent le décor', async () => {

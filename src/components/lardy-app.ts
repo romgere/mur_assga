@@ -316,8 +316,7 @@ export class LardyApp extends LitElement {
   render() {
     const topo = this.store.topo;
     const paged = this.ui.mode === 'wall' || this.ui.mode === 'grade';
-    return html`<lardy-festive-snowfall></lardy-festive-snowfall>
-      <header>
+    return html`<header>
         <div class="title">
           <span class="logo-wrap">
             <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />
@@ -341,8 +340,7 @@ export class LardyApp extends LitElement {
               label=${this.ui.mode === 'grade' ? 'Cotations' : 'Murs'}
               @page-select=${this.onPageSelect}
             ></lardy-pager-dots>
-          </footer>
-          <lardy-festive-floor bottom></lardy-festive-floor>`
+          </footer>`
         : ''}
       <lardy-note-sheet
         .route=${this.noteRoute}

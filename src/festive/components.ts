@@ -94,74 +94,72 @@ const FLAKES = [
 ];
 
 /**
- * Neige qui tombe en continu sur tout l'écran, par-dessus le contenu sans
- * bloquer les touches. Animée en transform seulement ; rien si le système
- * demande de réduire les animations.
+ * Neige qui tombe en continu, du haut de l'écran jusqu'au sol enneigé, par-dessus
+ * le contenu sans bloquer les touches. Animée en transform seulement ; rien si
+ * le système demande de réduire les animations.
  */
-@customElement('lardy-festive-snowfall')
-export class FestiveSnowfall extends FestiveElement {
-  static styles = css`
-    .snow {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    span {
-      position: absolute;
-      top: -24px;
-      color: light-dark(#6fb0e8, #ffffff);
-      text-shadow: 0 0 2px rgb(0 0 0 / 0.25);
-      opacity: 0;
-      line-height: 1;
-      animation: snowfall linear infinite both;
-    }
-
-    @keyframes snowfall {
-      0% {
-        transform: translate(0, 0) rotate(0deg);
-        opacity: 0;
-      }
-      10% {
-        opacity: 1;
-      }
-      90% {
-        opacity: 0.9;
-      }
-      100% {
-        transform: translate(var(--drift), calc(100vh + 24px)) rotate(240deg);
-        opacity: 0;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .snow {
-        display: none;
-      }
-    }
-  `;
-
-  render() {
-    if (!this.festive.active) return nothing;
-    return html`<div class="snow" aria-hidden="true">
-      ${FLAKES.map(
-        ([left, size, duration, delay, drift]) =>
-          html`<span
-            style=${styleMap({
-              left: `${left}%`,
-              fontSize: `${size}px`,
-              animationDuration: `${duration}s`,
-              animationDelay: `${delay}s`,
-              '--drift': `${drift}px`,
-            })}
-            >❄</span
-          >`,
-      )}
-    </div>`;
+const snowfallStyles = css`
+  .snow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* S'arrête dans la neige posée. */
+    bottom: 6px;
+    height: 100vh;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
   }
-}
+
+  .snow span {
+    position: absolute;
+    top: -24px;
+    color: light-dark(#6fb0e8, #ffffff);
+    text-shadow: 0 0 2px rgb(0 0 0 / 0.25);
+    opacity: 0;
+    line-height: 1;
+    animation: snowfall linear infinite both;
+  }
+
+  @keyframes snowfall {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate(var(--drift), calc(100vh + 24px)) rotate(240deg);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snow {
+      display: none;
+    }
+  }
+`;
+
+const snowfall = html`<div class="snow" aria-hidden="true">
+  ${FLAKES.map(
+    ([left, size, duration, delay, drift]) =>
+      html`<span
+        style=${styleMap({
+          left: `${left}%`,
+          fontSize: `${size}px`,
+          animationDuration: `${duration}s`,
+          animationDelay: `${delay}s`,
+          '--drift': `${drift}px`,
+        })}
+        >❄</span
+      >`,
+  )}
+</div>`;
 
 /**
  * Bonnet posé sur le sommet du logo. À placer juste après le logo, dans un
@@ -198,21 +196,20 @@ export class FestiveHat extends FestiveElement {
 }
 
 /**
- * Sol enneigé, à placer entre deux blocs : sa neige déborde vers le haut,
- * par-dessus le bloc du dessus (et 5 px sur celui du dessous). Avec
- * l'attribut « tree », un sapin et ses cadeaux, plantés dans la neige, passent
- * derrière le contenu du bloc du dessus (le conteneur doit isoler son
- * empilement : isolation: isolate). Avec « bottom », pour le bas de l'écran :
- * l'hôte réserve 10 px et la neige y repose.
+ * Sol enneigé, à placer sous le contenu : juste au-dessus de la barre du bas
+ * quand elle est là, sinon tout en bas de l'écran. Sa neige posée déborde vers
+ * le haut ; la neige qui tombe s'y arrête ; avec l'attribut « tree », un sapin
+ * et ses cadeaux, plantés dans la neige, passent derrière le contenu (le
+ * conteneur doit isoler son empilement : isolation: isolate).
  */
 @customElement('lardy-festive-floor')
 export class FestiveFloor extends FestiveElement {
   @property({ type: Boolean }) tree = false;
-  @property({ type: Boolean }) bottom = false;
 
   static styles = [
     snowColors,
     snowBank,
+    snowfallStyles,
     css`
       :host {
         position: relative;
@@ -221,17 +218,9 @@ export class FestiveFloor extends FestiveElement {
         pointer-events: none;
       }
 
-      :host([bottom][active]) {
-        height: 10px;
-      }
-
       .bank {
         bottom: -5px;
         z-index: 2;
-      }
-
-      :host([bottom]) .bank {
-        bottom: 0;
       }
 
       .tree {
@@ -245,19 +234,15 @@ export class FestiveFloor extends FestiveElement {
     `,
   ];
 
-  protected willUpdate(): void {
-    this.toggleAttribute('active', this.festive.active);
-  }
-
   render() {
     if (!this.festive.active) return nothing;
-    return html`${this.tree ? tree : nothing}<div class="bank" aria-hidden="true"></div>`;
+    return html`${this.tree ? tree : nothing}${snowfall}<div class="bank" aria-hidden="true"></div>`;
   }
 }
 
 /** Sapin décoré et trois cadeaux à son pied. */
 const tree = html`<svg class="tree" viewBox="0 0 120 110" aria-hidden="true">
-  <rect x="55" y="88" width="10" height="14" fill="#7a4a24" />
+  <rect x="55" y="88" width="10" height="22" fill="#7a4a24" />
   <path d="M60 14 L84 50 H72 L92 74 H78 L98 96 H22 L42 74 H28 L48 50 H36 Z" fill="#1f7a3a" />
   <path d="M60 14 L84 50 H72 L92 74 H78 L98 96 H60 Z" fill="#17652f" />
   <path d="M44 56 Q60 64 76 54 M36 80 Q60 90 86 78" fill="none" stroke="#f3d36b" stroke-width="1.6" />
@@ -267,14 +252,14 @@ const tree = html`<svg class="tree" viewBox="0 0 120 110" aria-hidden="true">
   <circle cx="74" cy="86" r="3" fill="#e8483b" />
   <circle cx="44" cy="90" r="3" fill="#ffffff" />
   <path d="M60 4 L62.6 10 L69 10.4 L64 14.4 L65.7 20.6 L60 17 L54.3 20.6 L56 14.4 L51 10.4 L57.4 10 Z" fill="#ffcc00" />
-  <rect x="8" y="86" width="22" height="20" rx="2" fill="#d42a2a" />
-  <rect x="17" y="86" width="4" height="20" fill="#f3d36b" />
+  <rect x="8" y="86" width="22" height="24" rx="2" fill="#d42a2a" />
+  <rect x="17" y="86" width="4" height="24" fill="#f3d36b" />
   <rect x="6" y="82" width="26" height="6" rx="1.5" fill="#e8483b" />
   <path d="M19 82 Q12 74 15 79 Q16 82 19 82 Q26 74 23 79 Q22 82 19 82" fill="none" stroke="#f3d36b" stroke-width="2" />
-  <rect x="84" y="92" width="16" height="14" rx="2" fill="#3d8bff" />
-  <rect x="90.5" y="92" width="3" height="14" fill="#ffffff" />
-  <rect x="98" y="84" width="18" height="22" rx="2" fill="#34a853" />
-  <rect x="105.5" y="84" width="3" height="22" fill="#e8483b" />
+  <rect x="84" y="92" width="16" height="18" rx="2" fill="#3d8bff" />
+  <rect x="90.5" y="92" width="3" height="18" fill="#ffffff" />
+  <rect x="98" y="84" width="18" height="26" rx="2" fill="#34a853" />
+  <rect x="105.5" y="84" width="3" height="26" fill="#e8483b" />
   <rect x="98" y="93" width="18" height="3" fill="#e8483b" />
 </svg>`;
 
@@ -316,7 +301,6 @@ export class FestiveSettings extends FestiveElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lardy-festive-snowfall': FestiveSnowfall;
     'lardy-festive-hat': FestiveHat;
     'lardy-festive-floor': FestiveFloor;
     'lardy-festive-settings': FestiveSettings;

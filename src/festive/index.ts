@@ -2,8 +2,8 @@
  * Décor de Noël (1er décembre – 6 janvier), isolé dans ce dossier. Le reste de
  * l'application n'y touche que par :
  * - main.ts : import de ce module et startFestive(progressStore) ;
- * - lardy-app.ts : les balises <lardy-festive-snowfall>, <lardy-festive-hat>
- *   et <lardy-festive-floor> ;
+ * - lardy-app.ts : les balises <lardy-festive-hat> (logo) et
+ *   <lardy-festive-floor tree> (sous le contenu, au-dessus de la barre du bas) ;
  * - settings-sheet.ts : la balise <lardy-festive-settings>.
  * Supprimer ce dossier et ces lignes retire le décor.
  */
