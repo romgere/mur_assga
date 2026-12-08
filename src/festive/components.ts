@@ -94,8 +94,8 @@ const FLAKES = [
 ];
 
 /**
- * Neige qui tombe en continu, du haut de l'écran jusqu'au sol enneigé, par-dessus
- * le contenu sans bloquer les touches. Animée en transform seulement ; rien si
+ * Neige qui tombe en continu, du haut de l'écran jusqu'au sol enneigé, derrière
+ * le contenu. Animée en transform seulement ; rien si
  * le système demande de réduire les animations.
  */
 const snowfallStyles = css`
@@ -106,7 +106,8 @@ const snowfallStyles = css`
     /* S'arrête dans la neige posée. */
     bottom: 6px;
     height: 100vh;
-    z-index: 5;
+    /* Derrière le contenu (cartes, onglets, boutons), comme le sapin. */
+    z-index: -1;
     overflow: hidden;
     pointer-events: none;
   }
