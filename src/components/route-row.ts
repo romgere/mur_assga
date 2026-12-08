@@ -19,6 +19,7 @@ import { gradeVotes, type GradeVotes } from '../lib/grade-votes';
 import type { Trend } from '../lib/grades';
 import { ChangeController, StoreController } from '../lib/store-controller';
 import { colorToken, gradeLevel, isNewRoute, routeName, type Route } from '../lib/topo';
+import { celebrate } from '../lib/festive';
 import { BottomSheet } from './bottom-sheet';
 import { helpButton } from './help-sheet';
 import { noteIcon, starIcon, trendIcon } from './icons';
@@ -116,13 +117,41 @@ export class RouteRow extends LitElement {
         pointer-events: none;
       }
 
+      /* Fêtes de fin d'année : la pastille devient une boule de Noël (attache dorée, reflet). */
+      .color::before,
+      .color::after {
+        content: '';
+        display: var(--festive-display, none);
+        position: absolute;
+        left: 50%;
+        z-index: 1;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .color::before {
+        top: -4px;
+        width: 12px;
+        height: 5px;
+        border-radius: 2px 2px 0 0;
+        background: linear-gradient(90deg, #a8802a, #f3d36b 45%, #a8802a);
+      }
+
+      .color::after {
+        top: -10px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        border: 1.5px solid #c9a23f;
+      }
+
       .swatch {
         display: flex;
         align-items: center;
         justify-content: center;
         height: 32px;
-        border-radius: 6px;
-        background: var(--sw);
+        border-radius: var(--festive-swatch-radius, 6px);
+        background: var(--festive-shine, none), var(--sw);
         color: var(--sw-ink);
         border: 1px solid var(--swatch-border);
         /* Le nom de la couleur doit tenir dans la pastille : taille fixe. */
@@ -369,12 +398,15 @@ export class RouteRow extends LitElement {
     this.store.toggle(this.route.id, flag);
   }
 
-  private clickMode(mode: ClimbMode) {
+  private clickMode(mode: ClimbMode, e: Event) {
     if (this.skipClick) {
       this.skipClick = false;
       return;
     }
+    const wasDone = isDone(this.store.get(this.route.id));
     this.toggle(mode);
+    // Fêtes de fin d'année : une gerbe de flocons quand la voie devient faite.
+    if (!wasDone && isDone(this.store.get(this.route.id))) celebrate(e.currentTarget as Element);
   }
 
   private startPress(mode: ClimbMode, e: PointerEvent) {
@@ -520,7 +552,7 @@ export class RouteRow extends LitElement {
           class="toggle lead ${leadFlaw ? 'detailed' : ''}"
           aria-pressed=${p.t ? 'true' : 'false'}
           aria-label="Faite en tête, ${label}"
-          @click=${() => this.clickMode('t')}
+          @click=${(e: Event) => this.clickMode('t', e)}
           @pointerdown=${(e: PointerEvent) => this.startPress('t', e)}
           @pointerup=${this.cancelPress}
           @pointerleave=${this.cancelPress}
@@ -533,7 +565,7 @@ export class RouteRow extends LitElement {
           class="toggle toprope ${topropeFlaw ? 'detailed' : ''}"
           aria-pressed=${p.m ? 'true' : 'false'}
           aria-label="Faite en moulinette, ${label}"
-          @click=${() => this.clickMode('m')}
+          @click=${(e: Event) => this.clickMode('m', e)}
           @pointerdown=${(e: PointerEvent) => this.startPress('m', e)}
           @pointerup=${this.cancelPress}
           @pointerleave=${this.cancelPress}

@@ -45,6 +45,11 @@ worker, sécurité) dans [`public/_headers`](public/_headers).
   (voir [Cotations ressenties](#cotations-ressenties)).
 - Favoris, notes par voie (méthode…), thème Auto / Clair / Sombre,
   taille du texte Petite / Moyenne / Grande.
+- Décor de Noël, du 1er décembre au 6 janvier : quelques flocons qui tombent
+  dans l'en-tête puis s'arrêtent, un bonnet sur le logo, les pastilles de
+  couleur en boules de Noël et une gerbe de flocons quand une voie devient
+  faite. Il se coupe dans Réglages → Décor de Noël ; la neige et les flocons
+  ne s'affichent pas quand le système demande de réduire les animations.
 - Sauvegarde et restauration par copier-coller d'un texte JSON, et remise à
   zéro des voies avec confirmation.
 - Sauvegarde en ligne facultative (Réglages → Sauvegarde en ligne), pour
@@ -60,6 +65,7 @@ Les données restent dans le navigateur (`localStorage`) :
 | `lardy2026.ui`             | mode, page courante de chaque mode, filtres, filtre des stats    |
 | `lardy2026.theme`          | `auto`, `light` ou `dark`                                         |
 | `lardy2026.fontSize`       | `small`, `medium` (défaut) ou `large`                            |
+| `lardy2026.festive`        | `off` si le décor de Noël est coupé (absent = activé)            |
 | `lardy2026.version`        | dernière version dont les nouveautés ont été vues                |
 | `lardy2026.tutorial`       | `1` une fois le tutoriel passé ou terminé                        |
 | `lardy.sync.code`          | code de sauvegarde en ligne, absent si elle est désactivée      |

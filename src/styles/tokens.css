@@ -66,6 +66,16 @@
 
   --logo-light-display: block;
   --logo-dark-display: none;
+
+  /* Décor des fêtes (data-festive, voir src/lib/festive.ts) : masqué hors saison. */
+  --festive-display: none;
+  --festive-swatch-radius: 6px;
+}
+
+:root[data-festive] {
+  --festive-display: block;
+  --festive-swatch-radius: 14px;
+  --festive-shine: radial-gradient(circle at 11% 17%, rgb(255 255 255 / 0.6) 0 2px, transparent 3px);
 }
 
 @media (prefers-color-scheme: dark) {

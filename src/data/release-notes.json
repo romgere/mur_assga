@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.7.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Décor de Noël jusqu’au 6 janvier : un peu de neige dans l’en-tête, un bonnet sur le logo, des pastilles de couleur en boules de Noël et des flocons quand vous cochez une voie.",
+      "Le décor se coupe dans Réglages → Décor de Noël. La neige et les flocons ne s’affichent pas si votre téléphone demande de réduire les animations."
+    ]
+  },
+  {
     "version": "1.6.1",
     "date": "2026-11-25",
     "notes": [

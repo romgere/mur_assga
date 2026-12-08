@@ -1,11 +1,13 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import { progressStore, type ProgressStore } from '../lib/progress-store';
 import { pwaState, type PwaState } from '../lib/pwa';
 import { takeUnseenNotes } from '../lib/release-notes';
 import { storage as defaultStorage, type KeyValueStorage } from '../lib/storage';
 import { applyFontSize, loadFontSize, saveFontSize, type FontSize } from '../lib/font-size';
+import { applyFestive, isFestiveSeason, loadFestive, saveFestive } from '../lib/festive';
 import { applyTheme, loadTheme, saveTheme, type Theme } from '../lib/theme';
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial';
 import type { Route } from '../lib/topo';
@@ -17,7 +19,7 @@ import type { PageSelectDetail } from './pager-dots';
 import type { OpenNoteDetail } from './route-row';
 import type { ShowReleaseNotesDetail } from './release-notes-sheet';
 import type { PageChangeDetail, RoutePager } from './route-pager';
-import type { FontSizeChangeDetail, ThemeChangeDetail } from './settings-sheet';
+import type { FestiveChangeDetail, FontSizeChangeDetail, ThemeChangeDetail } from './settings-sheet';
 import type { ShowRoutesDetail, StatsCountChangeDetail } from './stats-view';
 import { sharedStyles } from './shared-styles';
 import './all-routes-view';
@@ -33,6 +35,44 @@ import './settings-sheet';
 import './stats-view';
 import { ONBOARDING, OPEN_TUTORIAL, type OpenTutorialDetail } from './tutorial-sheet';
 import './update-banner';
+
+/** Flocons de l'en-tête : position, taille, durée, décalage et dérive fixes (rendu stable). */
+const FLAKES = [
+  [4, 11, 6.5, 0, -8],
+  [13, 8, 7.5, 1.8, 10],
+  [22, 13, 6, 3.2, -6],
+  [31, 9, 8, 0.6, 12],
+  [42, 12, 7, 2.4, -10],
+  [51, 8, 6.5, 4.1, 8],
+  [60, 14, 7.8, 1.1, -12],
+  [69, 9, 6.2, 3.6, 6],
+  [78, 12, 7.2, 0.3, -6],
+  [87, 8, 6.8, 2.8, 10],
+  [95, 11, 7.6, 1.5, -8],
+];
+
+const snow = html`<div class="snow" aria-hidden="true">
+  ${FLAKES.map(
+    ([left, size, duration, delay, drift]) =>
+      html`<span
+        style=${styleMap({
+          left: `${left}%`,
+          fontSize: `${size}px`,
+          animationDuration: `${duration}s`,
+          animationDelay: `${delay}s`,
+          '--drift': `${drift}px`,
+        })}
+        >❄</span
+      >`,
+  )}
+</div>`;
+
+/** Bonnet rouge à pompon, posé sur le sommet du logo. */
+const hatIcon = html`<svg class="hat" viewBox="0 0 22 18" aria-hidden="true">
+  <path d="M3 13 C5 5 11 1 17 3 C19 4 20 7 19.5 10 L17 8 C15 7 13 9 13 13 Z" fill="#d42a2a" />
+  <rect x="1" y="12" width="14" height="4.5" rx="2.25" fill="#fff" stroke="#d9d9d9" stroke-width="0.6" />
+  <circle cx="19.5" cy="11" r="2.4" fill="#fff" stroke="#d9d9d9" stroke-width="0.6" />
+</svg>`;
 
 /**
  * Racine de l'application : en-tête (compteurs, modes, réglages), vue
@@ -54,10 +94,15 @@ export class LardyApp extends LitElement {
       }
 
       header {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 14px;
         padding: max(10px, env(safe-area-inset-top)) var(--gutter-right) 8px var(--gutter-left);
+      }
+
+      header > :not(.snow) {
+        position: relative;
       }
 
       .title {
@@ -71,6 +116,69 @@ export class LardyApp extends LitElement {
         flex: none;
         height: 44px;
         width: auto;
+      }
+
+      .logo-wrap {
+        position: relative;
+        flex: none;
+        display: flex;
+      }
+
+      /* Fêtes de fin d'année : bonnet posé sur le sommet du logo. */
+      .hat {
+        display: var(--festive-display, none);
+        position: absolute;
+        top: -9px;
+        left: 9px;
+        width: 22px;
+        height: 18px;
+        transform: rotate(-12deg);
+        pointer-events: none;
+      }
+
+      /*
+       * Neige légère, dans l'en-tête seulement : quelques flocons qui tombent
+       * deux fois puis s'arrêtent (rien ne tourne ensuite, pour la batterie).
+       * Rien si le système demande de réduire les animations.
+       */
+      .snow {
+        display: var(--festive-display, none);
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .snow span {
+        position: absolute;
+        top: -12px;
+        color: #a9d6ff;
+        opacity: 0;
+        line-height: 1;
+        animation: snowfall linear 2 both;
+      }
+
+      @keyframes snowfall {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.85;
+        }
+        85% {
+          opacity: 0.7;
+        }
+        100% {
+          transform: translate(var(--drift), 130px) rotate(160deg);
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .snow {
+          display: none;
+        }
       }
 
       .logo.light {
@@ -152,6 +260,9 @@ export class LardyApp extends LitElement {
   @state() private ui!: UiState;
   @state() private theme: Theme = 'auto';
   @state() private fontSize: FontSize = 'medium';
+  /** Décor des fêtes : saison en cours (calculée au lancement) et choix de l'utilisateur. */
+  @state() private festiveSeason = false;
+  @state() private festive = true;
   @state() private noteRoute: Route | null = null;
   @state() private settingsOpen = false;
   @state() private releaseNotes: ShowReleaseNotesDetail | null = null;
@@ -174,6 +285,8 @@ export class LardyApp extends LitElement {
     this.ui.gradePage = Math.min(this.ui.gradePage, this.gradePages.length - 1);
     this.theme = loadTheme(this.storage);
     this.fontSize = loadFontSize(this.storage);
+    this.festiveSeason = isFestiveSeason();
+    this.festive = loadFestive(this.storage);
     // Avant tout enregistrement : takeUnseenNotes reconnaît un nouvel utilisateur à son stockage vide.
     const unseen = takeUnseenNotes(this.storage);
     // Tutoriel à tous ceux qui ne l'ont pas vu, anciens utilisateurs compris. Il
@@ -266,6 +379,12 @@ export class LardyApp extends LitElement {
     saveFontSize(this.fontSize, this.storage);
   }
 
+  private onFestiveChange(e: CustomEvent<FestiveChangeDetail>) {
+    this.festive = e.detail.enabled;
+    applyFestive(this.festiveSeason && this.festive);
+    saveFestive(this.festive, this.storage);
+  }
+
   private onShowReleaseNotes(e: CustomEvent<ShowReleaseNotesDetail>) {
     this.settingsOpen = false;
     this.releaseNotes = e.detail;
@@ -309,9 +428,13 @@ export class LardyApp extends LitElement {
     const topo = this.store.topo;
     const paged = this.ui.mode === 'wall' || this.ui.mode === 'grade';
     return html`<header>
+        ${this.festiveSeason ? snow : ''}
         <div class="title">
-          <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />
-          <img class="logo dark" src="/logo-header-dark.png" alt="" width="37" height="44" />
+          <span class="logo-wrap">
+            <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />
+            <img class="logo dark" src="/logo-header-dark.png" alt="" width="37" height="44" />
+            ${this.festiveSeason ? hatIcon : ''}
+          </span>
           <h1>Mur d'escalade de Lardy<small>${topo.club} · ${topo.title}</small></h1>
           <button class="settings" aria-label="Réglages" @click=${() => (this.settingsOpen = true)}>${gearIcon}</button>
         </div>
@@ -340,9 +463,12 @@ export class LardyApp extends LitElement {
         .open=${this.settingsOpen}
         .theme=${this.theme}
         .fontSize=${this.fontSize}
+        .festiveSeason=${this.festiveSeason}
+        .festive=${this.festive}
         .store=${this.store}
         @theme-change=${this.onThemeChange}
         @font-size-change=${this.onFontSizeChange}
+        @festive-change=${this.onFestiveChange}
         @show-release-notes=${this.onShowReleaseNotes}
         @close=${() => (this.settingsOpen = false)}
       ></lardy-settings-sheet>

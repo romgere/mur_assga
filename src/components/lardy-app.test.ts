@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FESTIVE_KEY } from '../lib/festive';
 import type { KeyValueStorage } from '../lib/storage';
 import { RELEASE_NOTES, SEEN_VERSION_KEY } from '../lib/release-notes';
 import { TUTORIAL_KEY } from '../lib/tutorial';
@@ -34,7 +35,39 @@ function switchMode(el: LardyApp, index: number) {
   $$(tabs, '[role="tab"]')[index].click();
 }
 
+afterEach(() => {
+  vi.useRealTimers();
+  document.documentElement.removeAttribute('data-festive');
+});
+
 describe('lardy-app', () => {
+  it('pendant les fêtes : neige, bonnet et décor coupé depuis les réglages', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-08T12:00:00'));
+    const storage = memoryStorage();
+    const el = await app(storage);
+    expect(el.shadowRoot!.querySelector('header .snow')).not.toBeNull();
+    expect(el.shadowRoot!.querySelector('.logo-wrap .hat')).not.toBeNull();
+    const settings = $<SettingsSheet>(el, 'lardy-settings-sheet');
+    expect(settings.festiveSeason).toBe(true);
+    settings.dispatchEvent(new CustomEvent('festive-change', { detail: { enabled: false } }));
+    await settle(el);
+    expect(storage.get(FESTIVE_KEY)).toBe('off');
+    expect(document.documentElement.hasAttribute('data-festive')).toBe(false);
+    settings.dispatchEvent(new CustomEvent('festive-change', { detail: { enabled: true } }));
+    await settle(el);
+    expect(document.documentElement.hasAttribute('data-festive')).toBe(true);
+  });
+
+  it('hors des fêtes : ni neige, ni bonnet, ni réglage', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-08T12:00:00'));
+    const el = await app();
+    expect(el.shadowRoot!.querySelector('.snow')).toBeNull();
+    expect(el.shadowRoot!.querySelector('.hat')).toBeNull();
+    expect($<SettingsSheet>(el, 'lardy-settings-sheet').festiveSeason).toBe(false);
+  });
+
   it('démarre en mode « Mur » avec pager et pastilles', async () => {
     const el = await app();
     const pager = $<RoutePager>(el, 'lardy-route-pager');

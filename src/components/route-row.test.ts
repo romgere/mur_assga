@@ -25,6 +25,28 @@ describe('lardy-route-row', () => {
     expect(el.getAttribute('role')).toBe('listitem');
   });
 
+  it('lance des flocons quand la voie devient faite, pendant les fêtes', async () => {
+    const el = await row();
+    document.documentElement.setAttribute('data-festive', '');
+    try {
+      $(el, 'button.lead').click();
+      expect(document.querySelectorAll('.festive-burst')).toHaveLength(1);
+      // Déjà faite : cocher la moulinette ne relance rien ; décocher non plus.
+      $(el, 'button.toprope').click();
+      $(el, 'button.lead').click();
+      expect(document.querySelectorAll('.festive-burst')).toHaveLength(1);
+    } finally {
+      document.documentElement.removeAttribute('data-festive');
+      document.querySelectorAll('.festive-burst').forEach((b) => b.remove());
+    }
+  });
+
+  it('ne lance pas de flocons hors des fêtes', async () => {
+    const el = await row();
+    $(el, 'button.lead').click();
+    expect(document.querySelector('.festive-burst')).toBeNull();
+  });
+
   it('affiche le badge compétition, la traversée et le mur', async () => {
     expect($(await row('1-VIOLETTE'), '.comp').textContent).toBe('Compét.');
     const trav = await row('2-BEIGE', true);

@@ -23,6 +23,15 @@ export interface FontSizeChangeDetail {
   fontSize: FontSize;
 }
 
+export interface FestiveChangeDetail {
+  enabled: boolean;
+}
+
+const FESTIVE_OPTIONS: { value: boolean; label: string }[] = [
+  { value: true, label: 'Activé' },
+  { value: false, label: 'Désactivé' },
+];
+
 const FONT_SIZE_OPTIONS: { value: FontSize; label: string }[] = [
   { value: 'small', label: 'Petite' },
   { value: 'medium', label: 'Moyenne' },
@@ -210,6 +219,9 @@ export class SettingsSheet extends LitElement {
   @property({ type: Boolean }) open = false;
   @property() theme: Theme = 'auto';
   @property() fontSize: FontSize = 'medium';
+  /** Section « Décor de Noël » : seulement pendant les fêtes (1er décembre – 6 janvier). */
+  @property({ type: Boolean }) festiveSeason = false;
+  @property({ type: Boolean }) festive = true;
   @property({ attribute: false }) store: ProgressStore = progressStore;
   @property({ attribute: false }) pwa: PwaState = pwaState;
   @property({ attribute: false }) sync: ProgressSync = progressSync;
@@ -276,6 +288,31 @@ export class SettingsSheet extends LitElement {
   private setFontSize(fontSize: FontSize) {
     this.fontSize = fontSize;
     this.dispatchEvent(new CustomEvent<FontSizeChangeDetail>('font-size-change', { detail: { fontSize } }));
+  }
+
+  private setFestive(enabled: boolean) {
+    this.festive = enabled;
+    this.dispatchEvent(new CustomEvent<FestiveChangeDetail>('festive-change', { detail: { enabled } }));
+  }
+
+  private renderFestive() {
+    return html`<section>
+      <h3 id="festive-label">Décor de Noël</h3>
+      <p>Neige dans l’en-tête, boules de Noël et flocons quand vous cochez une voie, jusqu’au 6 janvier.</p>
+      <div class="segmented" role="radiogroup" aria-labelledby="festive-label">
+        ${FESTIVE_OPTIONS.map(
+          (o) =>
+            html`<button
+              role="radio"
+              data-festive=${o.value ? 'on' : 'off'}
+              aria-checked=${o.value === this.festive ? 'true' : 'false'}
+              @click=${() => this.setFestive(o.value)}
+            >
+              ${o.label}
+            </button>`,
+        )}
+      </div>
+    </section>`;
   }
 
   private async copy() {
@@ -419,6 +456,8 @@ export class SettingsSheet extends LitElement {
           )}
         </div>
       </section>
+
+      ${this.festiveSeason ? this.renderFestive() : nothing}
 
       <section>
         <h3>Aide</h3>
