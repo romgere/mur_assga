@@ -104,6 +104,29 @@ const garland = html`<div class="garland" aria-hidden="true">
   )}
 </div>`;
 
+/** Sapin décoré et trois cadeaux à son pied. */
+const scene = html`<svg class="scene" viewBox="0 0 120 110" aria-hidden="true">
+  <rect x="55" y="88" width="10" height="14" fill="#7a4a24" />
+  <path d="M60 14 L84 50 H72 L92 74 H78 L98 96 H22 L42 74 H28 L48 50 H36 Z" fill="#1f7a3a" />
+  <path d="M60 14 L84 50 H72 L92 74 H78 L98 96 H60 Z" fill="#17652f" />
+  <path d="M44 56 Q60 64 76 54 M36 80 Q60 90 86 78" fill="none" stroke="#f3d36b" stroke-width="1.6" />
+  <circle cx="52" cy="44" r="3" fill="#e8483b" />
+  <circle cx="68" cy="62" r="3" fill="#3d8bff" />
+  <circle cx="48" cy="70" r="3" fill="#ffcc00" />
+  <circle cx="74" cy="86" r="3" fill="#e8483b" />
+  <circle cx="44" cy="90" r="3" fill="#ffffff" />
+  <path d="M60 4 L62.6 10 L69 10.4 L64 14.4 L65.7 20.6 L60 17 L54.3 20.6 L56 14.4 L51 10.4 L57.4 10 Z" fill="#ffcc00" />
+  <rect x="8" y="86" width="22" height="20" rx="2" fill="#d42a2a" />
+  <rect x="17" y="86" width="4" height="20" fill="#f3d36b" />
+  <rect x="6" y="82" width="26" height="6" rx="1.5" fill="#e8483b" />
+  <path d="M19 82 Q12 74 15 79 Q16 82 19 82 Q26 74 23 79 Q22 82 19 82" fill="none" stroke="#f3d36b" stroke-width="2" />
+  <rect x="84" y="92" width="16" height="14" rx="2" fill="#3d8bff" />
+  <rect x="90.5" y="92" width="3" height="14" fill="#ffffff" />
+  <rect x="98" y="84" width="18" height="22" rx="2" fill="#34a853" />
+  <rect x="105.5" y="84" width="3" height="22" fill="#e8483b" />
+  <rect x="98" y="93" width="18" height="3" fill="#e8483b" />
+</svg>`;
+
 /** Bonnet rouge à pompon, posé sur le sommet du logo. */
 const hatIcon = html`<svg class="hat" viewBox="0 0 22 18" aria-hidden="true">
   <path d="M3 13 C5 5 11 1 17 3 C19 4 20 7 19.5 10 L17 8 C15 7 13 9 13 13 Z" fill="#d42a2a" />
@@ -344,15 +367,38 @@ export class LardyApp extends LitElement {
       }
 
       main {
+        position: relative;
         flex: 1;
         min-height: 0;
         display: flex;
         flex-direction: column;
       }
 
-      main > * {
+      main > :not(.scene) {
+        position: relative;
+        z-index: 1;
         flex: 1;
         min-height: 0;
+      }
+
+      /*
+       * Fêtes de fin d'année : sapin et cadeaux posés en bas de la vue (juste
+       * au-dessus de la barre des murs, ou au bord de l'écran), derrière le contenu.
+       */
+      .scene {
+        display: var(--festive-display, none);
+        position: absolute;
+        right: 6px;
+        bottom: 0;
+        z-index: 0;
+        width: 120px;
+        height: 110px;
+        pointer-events: none;
+      }
+
+      /* Sans barre du bas, le sapin se pose sur la neige du bord de l'écran. */
+      main.edge .scene {
+        bottom: 8px;
       }
 
       footer {
@@ -552,7 +598,7 @@ export class LardyApp extends LitElement {
         <lardy-mode-tabs .mode=${this.ui.mode} @mode-change=${this.onModeChange}></lardy-mode-tabs>
         <lardy-update-banner .pwa=${this.pwa} @show-release-notes=${this.onShowReleaseNotes}></lardy-update-banner>
       </header>
-      <main @open-note=${this.onOpenNote}>${this.renderView()}</main>
+      <main class=${paged ? '' : 'edge'} @open-note=${this.onOpenNote}>${this.festiveSeason ? scene : ''}${this.renderView()}</main>
       ${paged
         ? html`<footer>
             <lardy-pager-dots

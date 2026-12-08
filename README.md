@@ -47,7 +47,8 @@ worker, sécurité) dans [`public/_headers`](public/_headers).
   taille du texte Petite / Moyenne / Grande.
 - Décor de Noël, du 1er décembre au 6 janvier : de la neige qui tombe sur
   tout l'écran, une guirlande lumineuse qui clignote,
-  un bonnet sur le logo, de la neige posée en bas de l'écran et une gerbe de flocons quand une voie devient
+  un bonnet sur le logo, un sapin et des cadeaux
+  derrière les voies, de la neige posée en bas de l'écran et une gerbe de flocons quand une voie devient
   faite. Il se coupe dans Réglages → Décor de Noël ; la neige et les flocons
   ne s'affichent pas quand le système demande de réduire les animations.
 - Sauvegarde et restauration par copier-coller d'un texte JSON, et remise à
