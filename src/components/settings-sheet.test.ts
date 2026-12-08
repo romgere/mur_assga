@@ -54,6 +54,11 @@ describe('lardy-settings-sheet', () => {
     expect($(el, '[data-font-size="medium"]').getAttribute('aria-checked')).toBe('false');
   });
 
+  it('contient la section du décor de Noël (src/festive)', async () => {
+    const el = await settings();
+    expect(el.shadowRoot!.querySelector('lardy-festive-settings')).not.toBeNull();
+  });
+
   it('affiche la sauvegarde JSON et la copie', async () => {
     const el = await settings();
     const text = field(el, 'export').value;

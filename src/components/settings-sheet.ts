@@ -420,6 +420,8 @@ export class SettingsSheet extends LitElement {
         </div>
       </section>
 
+      <lardy-festive-settings></lardy-festive-settings>
+
       <section>
         <h3>Aide</h3>
         <button class="link help" @click=${() => requestHelp(this)}>

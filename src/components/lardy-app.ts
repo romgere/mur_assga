@@ -49,6 +49,8 @@ export class LardyApp extends LitElement {
         display: flex;
         flex-direction: column;
         height: 100%;
+        /* Empilement propre à l'application (décor glissé derrière le contenu). */
+        isolation: isolate;
         background: var(--bg);
         color: var(--text);
       }
@@ -64,6 +66,12 @@ export class LardyApp extends LitElement {
         display: flex;
         align-items: center;
         gap: 8px;
+      }
+
+      .logo-wrap {
+        position: relative;
+        flex: none;
+        display: flex;
       }
 
       /* Logo du club : version verte en clair, blanche en sombre (tokens). */
@@ -310,8 +318,11 @@ export class LardyApp extends LitElement {
     const paged = this.ui.mode === 'wall' || this.ui.mode === 'grade';
     return html`<header>
         <div class="title">
-          <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />
-          <img class="logo dark" src="/logo-header-dark.png" alt="" width="37" height="44" />
+          <span class="logo-wrap">
+            <img class="logo light" src="/logo-header-light.png" alt="" width="38" height="44" />
+            <img class="logo dark" src="/logo-header-dark.png" alt="" width="37" height="44" />
+            <lardy-festive-hat></lardy-festive-hat>
+          </span>
           <h1>Mur d'escalade de Lardy<small>${topo.club} · ${topo.title}</small></h1>
           <button class="settings" aria-label="Réglages" @click=${() => (this.settingsOpen = true)}>${gearIcon}</button>
         </div>
@@ -319,6 +330,7 @@ export class LardyApp extends LitElement {
         <lardy-update-banner .pwa=${this.pwa} @show-release-notes=${this.onShowReleaseNotes}></lardy-update-banner>
       </header>
       <main @open-note=${this.onOpenNote}>${this.renderView()}</main>
+      <lardy-festive-floor tree></lardy-festive-floor>
       ${paged
         ? html`<footer>
             <lardy-pager-dots

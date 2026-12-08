@@ -44,6 +44,10 @@ describe('lardy-app', () => {
     const logos = $$<HTMLImageElement>(el, 'img.logo');
     expect(logos.map((l) => l.getAttribute('src'))).toEqual(['/logo-header-light.png', '/logo-header-dark.png']);
     expect(logos.every((l) => l.alt === '')).toBe(true);
+    // Décor de Noël (src/festive) : seulement ses balises.
+    expect(el.shadowRoot!.querySelector('.logo-wrap lardy-festive-hat')).not.toBeNull();
+    expect(el.shadowRoot!.querySelector('main + lardy-festive-floor[tree]')).not.toBeNull();
+    expect(el.shadowRoot!.querySelectorAll('lardy-festive-floor')).toHaveLength(1);
   });
 
   it('passe en mode « Difficulté » puis « Toutes » et mémorise le mode', async () => {
